@@ -6,12 +6,13 @@ from productos import buscar_por_codigo
 from stock import leer_stock, buscar_stock_en_lista, guardar_stock, mostrar_stock
 
 # Archivo con la cabecera de cada venta.
-ARCHIVO_VENTAS = "ventas.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ARCHIVO_VENTAS = os.path.join(BASE_DIR, "datos", "ventas.csv")
 COLUMNAS_VENTAS = ["numero_venta", "fecha", "total"]
 
 # Archivo con el detalle de cada venta.
 # numero_venta es la clave foranea que apunta a ventas.csv.
-ARCHIVO_SUB_VENTAS = "sub_venta.csv"
+ARCHIVO_SUB_VENTAS = os.path.join(BASE_DIR, "datos", "sub_venta.csv")
 COLUMNAS_SUB_VENTAS = [
     "numero_venta",
     "codigo",

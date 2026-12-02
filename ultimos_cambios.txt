@@ -1,0 +1,4 @@
+Cambios hechos desde el 22/11/2026 hasta el 02/12/2026
+--se cambio de lugar todos los archivos cvs, ahora no estan sueltos por el sistema sino que estan organizados en /datos
+--la lógica del case 1 de menu.py se movio a su respectivo modulo
+--

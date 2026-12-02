@@ -5,7 +5,8 @@ from datetime import datetime
 from productos import leer_productos, buscar_por_codigo
 
 # Archivo donde se guarda el stock.
-ARCHIVO_STOCK = "stock.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ARCHIVO_STOCK = os.path.join(BASE_DIR, "datos", "stock.csv")
 # Columnas del archivo stock.csv.
 COLUMNAS_STOCK = ["codigo", "cantidad", "ultima_actualizacion"]
 

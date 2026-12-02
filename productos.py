@@ -1,34 +1,151 @@
 import csv
 import os
 
-ARCHIVO = "productos.csv"
-COLUMNAS = ["codigo", "nombre", "tipo", "marca", "precio"]
+#Define la ubicación de los archivos .csv 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))#busca la carpeta donde esta guardado el sistema
+ARCHIVO = os.path.join(BASE_DIR, "datos", "productos.csv")#arma la ruta hacia la carpeta donde va a estar el archivo csv
+COLUMNAS = ["codigo", "nombre", "tipo", "marca", "precio"]#define las columnas del archivo
 
 
-def menu_productos():
-    print("""
-        1. Registrar producto
-        2. Buscar productos
-        3. Atras
-    """, flush=True)
+def menu_productos(): #Se encarga de la navegación en el aparto productos
+    while True:
+        print(r"""
+            1. Registrar producto
+            2. Buscar productos
+            3. Atras
+        """)
+
+        while True:
+            try:
+                opcion = int(input("Ingrese un número: "))
+                if opcion in (1, 2, 3):
+                    break
+                print("Se esperaba un número del 1 al 3.")
+            except ValueError:
+                print("Se esperaba un número entero.")
+
+        if opcion == 1:
+            while True:
+                print("Registrar codigo")
+                codigo = input()
+
+                print("Ingresar nombre del producto")
+                nombre = input()
+
+                print("Ingresar tipo o pasillo del producto")
+                tipo = input()
+
+                print("Ingresar marca del producto")
+                marca = input()
+
+                while True:
+                    try:
+                        print("Ingresar el precio del producto")
+                        precio = float(input())
+                        if precio > 0:
+                            break
+                        print("El precio debe ser mayor a cero.")
+                    except ValueError:
+                        print("Se esperaba un precio numérico.")
+
+                if registrar_producto(codigo, nombre, tipo, marca, precio):
+                    print("Producto registrado.")
+                print("1. Registrar otro")
+                print("2. Atras")
+
+                while True:
+                    try:
+                        opcion = int(input())
+                        if opcion in (1, 2):
+                            break
+                        print("Se esperaba un 1 o un 2.")
+                    except ValueError:
+                        print("Se esperaba un número entero.")
+
+                if opcion == 2:
+                    break
+
+        elif opcion == 2:
+            while True:
+                listar_productos()
+                print(r"""
+                    1. Filtrar por marca
+                    2. Filtrar por tipo
+                    3. Filtrar por precio
+                    4. Atras
+                    5. Seleccionar producto
+                """)
+
+                while True:
+                    try:
+                        opcion = int(input("Ingrese un número: "))
+                        if opcion in (1, 2, 3, 4, 5):
+                            break
+                        print("Se esperaba un número del 1 al 5.")
+                    except ValueError:
+                        print("Se esperaba un número entero.")
+
+                if opcion == 1:
+                    marcas = mostrar_marcas()
+                    if marcas:
+                        while True:
+                            try:
+                                print("Elegir el número de la marca")
+                                opcion_marca = int(input())
+                                if 1 <= opcion_marca <= len(marcas):
+                                    break
+                                print("El número no corresponde a una marca.")
+                            except ValueError:
+                                print("Se esperaba un número entero.")
+
+                        marca = marcas[opcion_marca - 1]
+                        filtrar_por_marca(marca)
+                    else:
+                        print("No hay marcas para mostrar.")
+                elif opcion == 2:
+                    print("Ingresar tipo buscar")
+                    tipo = input()
+                    filtrar_por_tipo(tipo)
+                elif opcion == 3:
+                    print("""
+                        1. Precio más bajo
+                        2. Precio más alto
+                        3. Atras
+                    """)
+                    while True:
+                        try:
+                            opcion_precio = int(input("Ingrese un número: "))
+                            if opcion_precio in (1, 2, 3):
+                                break
+                            print("Se esperaba un número del 1 al 3.")
+                        except ValueError:
+                            print("Se esperaba un número entero.")
+                    if opcion_precio in (1, 2):
+                        filtrar_por_precio(opcion_precio)
+                elif opcion == 4:
+                    break
+                elif opcion == 5:
+                    seleccionar_producto()
+
+        else:
+            break
 
 
 def crear_archivo_si_no_existe():
     # Si el archivo no existe o esta vacio, se crea con el nombre de las columnas.
-    if not os.path.exists(ARCHIVO) or os.path.getsize(ARCHIVO) == 0:
-        with open(ARCHIVO, "w", newline="", encoding="utf-8") as archivo:
-            escritor = csv.writer(archivo)
-            escritor.writerow(COLUMNAS)
+    if not os.path.exists(ARCHIVO) or os.path.getsize(ARCHIVO) == 0:#comprueba la existencia del archivo 
+        with open(ARCHIVO, "w", newline="", encoding="utf-8") as archivo:#crea el arvhivo desde cero 
+            escritor = csv.writer(archivo)#selecciona el arhivo a escribir
+            escritor.writerow(COLUMNAS)#escribe las columnas en el el arhivo
 
 
-def leer_productos():
-    # Devuelve una lista de diccionarios, por ejemplo:
-    # {"codigo": "P001", "nombre": "Leche entera 1L", "tipo": "Lacteos", ...}
+def leer_productos():#trae del csv los datos y los mete en un diccionario
+
     crear_archivo_si_no_existe()
     productos = []
 
     with open(ARCHIVO, "r", newline="", encoding="utf-8") as archivo:
-        lector = csv.DictReader(archivo)
+        lector = csv.DictReader(archivo)#interpreta la primera linea como encabezados
 
         for producto in lector:
             productos.append(producto)
@@ -44,7 +161,7 @@ def guardar_productos(productos):
         escritor.writerows(productos)
 
 
-def imprimir_tabla(productos):
+def imprimir_tabla(productos): #muestra como tabla todos los productos
     print("-" * 82)
     print(f"{'CODIGO':<10} {'NOMBRE':<22} {'TIPO':<20} {'MARCA':<15} {'PRECIO':>10}")
     print("-" * 82)
@@ -61,7 +178,7 @@ def imprimir_tabla(productos):
     print("-" * 82)
 
 
-def existe_codigo(codigo):
+def existe_codigo(codigo): # normaliza el codigo en minúsculas para buscar si existe el codigo
     for producto in leer_productos():
         if producto["codigo"].lower() == codigo.lower():
             return True
@@ -69,7 +186,7 @@ def existe_codigo(codigo):
     return False
 
 
-def buscar_por_codigo(codigo):
+def buscar_por_codigo(codigo): #busca el codigo
     for producto in leer_productos():
         if producto["codigo"].lower() == codigo.lower():
             return producto
@@ -77,7 +194,7 @@ def buscar_por_codigo(codigo):
     return None
 
 
-def registrar_producto(codigo, nombre, tipo, marca, precio):
+def registrar_producto(codigo, nombre, tipo, marca, precio): #trae las variables dentro del parentesis para escribir un nuevo producto en el csv 
     codigo = codigo.strip()
     nombre = nombre.strip()
     tipo = tipo.strip()
@@ -103,7 +220,7 @@ def registrar_producto(codigo, nombre, tipo, marca, precio):
     return True
 
 
-def listar_productos():
+def listar_productos(): #verifica si existen productos 
     productos = leer_productos()
 
     if not productos:
@@ -113,11 +230,12 @@ def listar_productos():
     imprimir_tabla(productos)
 
 
-def mostrar_marcas():
-    marcas = set()
+def mostrar_marcas(): 
+    marcas = set() #guarda elementos sin repetir 
 
     for producto in leer_productos():
         if producto["marca"].strip() != "":
+
             marcas.add(producto["marca"])
 
     marcas_ordenadas = sorted(marcas)
@@ -135,7 +253,7 @@ def mostrar_marcas():
     return marcas_ordenadas
 
 
-def filtrar_por_marca(marca_busqueda):
+def filtrar_por_marca(marca_busqueda): #busca por una marca en especifico y devuelve 
     encontrados = []
 
     for producto in leer_productos():
@@ -149,7 +267,7 @@ def filtrar_por_marca(marca_busqueda):
 
 
 def filtrar_por_tipo(tipo_busqueda):
-    tipo_busqueda = tipo_busqueda.strip()
+    tipo_busqueda = tipo_busqueda.strip()#quita espacios en blanco 
 
     if tipo_busqueda == "":
         print("Debe ingresar un tipo para buscar.")
@@ -212,7 +330,7 @@ def pedir_precio():
             precio = float(input("Ingresar el nuevo precio: "))
             if precio <= 0:
                 print("El precio debe ser mayor a cero.")
-                continue
+                continue #pertenece a try, hace que salte al siguiente intento
             return precio
         except ValueError:
             print("Se esperaba un precio numerico.")
